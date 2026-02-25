@@ -1,0 +1,72 @@
+services:
+  # Nginx 负载均衡器
+  nginx:
+    image: nginx:alpine
+    container_name: sglang-nginx
+    ports:
+      - "8000:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - sglang-1
+      - sglang-2
+    networks:
+      - sglang-net
+
+  # SGLang 实例 1
+  sglang-1:
+    image: lmsysorg/sglang:latest
+    container_name: sglang-deepseek-1
+    command: >-
+      python3 -m sglang.launch_server
+      --model-path /root/models/DeepSeek-R1-Distill-Qwen-1.5B
+      --host 0.0.0.0
+      --port 30000
+      --mem-fraction-static 0.85
+      --max-running-requests 500
+    ports:
+      - "30001:30000"
+    volumes:
+      - ~/.cache/huggingface:/root/.cache/huggingface
+      - /root/chapter2/models:/root/models 
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["0"]
+              capabilities: [gpu]
+    shm_size: '4g'
+    networks:
+      - sglang-net
+
+  # SGLang 实例 2
+  sglang-2:
+    image: lmsysorg/sglang:latest
+    container_name: sglang-deepseek-2
+    command: >-
+      python3 -m sglang.launch_server
+      --model-path /root/models/DeepSeek-R1-Distill-Qwen-1.5B
+      --host 0.0.0.0
+      --port 30000
+      --mem-fraction-static 0.85
+      --max-running-requests 500
+    ports:
+      - "30002:30000"
+    volumes:
+      - ~/.cache/huggingface:/root/.cache/huggingface
+      - /root/chapter2/models:/root/models 
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["1"]
+              capabilities: [gpu]
+    shm_size: '4g'
+    networks:
+      - sglang-net
+
+networks:
+  sglang-net:
+    driver: bridge
