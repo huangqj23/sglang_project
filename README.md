@@ -1,6 +1,5 @@
 
-# 笔记：基于SGLang部署模型服务
-> 资料来源：唐国梁Tommy 课程内容
+# 基于SGLang部署模型服务
 > 官方资源：
 > - 项目地址：https://github.com/sgl-project/sglang
 > - 文档地址：https://docs.sglang.ai/
